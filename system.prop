@@ -1,6 +1,10 @@
 # Enable VoLTE (required for AT&T - no CSFB support)
 persist.vendor.sys.volte.enable=true
 
+# Force VoLTE availability (GSI doesn't expose VoLTE capability to IMS stack)
+persist.dbg.volte_avail_ovr=1
+persist.dbg.allow_ims_off=1
+
 # Keep IMS bridge running for VoLTE support
 persist.vendor.sys.single.imsstack=true
 persist.sys.ims.vt_resolution=1

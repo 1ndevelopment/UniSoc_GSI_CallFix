@@ -55,3 +55,19 @@ allow priv_app property_socket sock_file { write }
 
 # === APP-TO-APP COMMUNICATION ===
 allow priv_app gmscore_app file { read }
+
+# === IMS BROADCAST PERMISSIONS ===
+# Allow priv_app (IMS APK) to send protected broadcasts (IMS_SERVICE_UP, etc.)
+allow priv_app system_server binder { call transfer }
+allow priv_app phone_service file { read }
+allow priv_app telephony_service binder { call transfer }
+
+# === VND BINDER (IImsRadio) ACCESS ===
+# Allow priv_app to use vndbinder for IImsRadio communication
+allow priv_app vndbinder_device chr_file { read write open }
+allow priv_app vnd_service_manager service_manager { find }
+
+# === IMS PDN DATA PATH ===
+# Allow priv_app to create/manage network sockets for IMS
+allow priv_app inet_socket tcp_socket { create connect read write bind listen accept getopt setopt shutdown }
+allow priv_app inet_socket udp_socket { create connect read write bind getopt setopt }

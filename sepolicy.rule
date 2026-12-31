@@ -1,73 +1,45 @@
 # === IMS Service as priv-app ===
-# Allow system_server to bind to IMS service in the IMS app
 allow system_server priv_app binder { call transfer }
 allow system_server priv_app fd { use }
 allow system_server priv_app process { getattr }
 
-# Allow IMS app to communicate with radio subsystem for IMS state
-allow priv_app radio binder { call }
+allow priv_app radio binder { call transfer }
+allow priv_app rild binder { call transfer }
 allow priv_app radio fd { use }
 allow priv_app radio process { getattr }
 
-# Allow radio (urild) to find the ext_radio_service (Unisoc AIDL IMS radio)
-allow radio system_app_33_0 service { find }
-
-# === TELEPHONY FIXES ===
-allow system_server radio process { getattr }
-allow system_server system_suspend process { getattr }
-allow system_server audioserver process { getattr }
-allow system_server vold process { getattr }
-
-# === BINDER IPC ===
-allow system_server gmscore_app process { getattr }
-allow system_server platform_app process { getattr }
-allow system_server untrusted_app_32 process { getattr }
-allow system_server untrusted_app_29 process { getattr }
-
-# === SURFACEFLINGER IPC ===
-allow surfaceflinger system_server process { getattr }
-allow surfaceflinger platform_app process { getattr }
-allow surfaceflinger untrusted_app_32 process { getattr }
-
-# === SUSPEND/SENSOR ===
-allow system_suspend hal_sensors_default file { read }
-
 # === UNISOC IMS RADIO ACCESS ===
-# Allow priv_app to find the HIDL IImsRadio hwservice (hwservice_manager)
 allow priv_app hal_extRadio_hwservice hwservice_manager { find }
-
-# Allow priv_app to find the AIDL IImsRadio on vndbinder (service_manager)
 allow priv_app ext_radio_service service_manager { find }
-
-# Allow priv_app to find the SRMI service on vndbinder (service_manager)
 allow priv_app default_android_service service_manager { find }
 
-# Allow priv_app to call via binder to radio (urild) for IImsRadio
-allow priv_app radio binder { call transfer }
-allow priv_app rild binder { call transfer }
-
-# === PROPERTY_SERVICE (SystemProperties.set) ===
-# Allow priv_app to set radio.* and vendor.ims* system properties
+# === PROPERTY_SERVICE ===
 allow priv_app radio_prop property_service set
-
-# Allow priv_app to write to the property_service socket (needed for property setting)
 allow priv_app property_socket sock_file { write }
-
-# === APP-TO-APP COMMUNICATION ===
-allow priv_app gmscore_app file { read }
+allow priv_app system_prop property_service set
+allow priv_app exported_system_prop property_service set
+allow priv_app exported_default_prop property_service set
 
 # === IMS BROADCAST PERMISSIONS ===
-# Allow priv_app (IMS APK) to send protected broadcasts (IMS_SERVICE_UP, etc.)
 allow priv_app system_server binder { call transfer }
 allow priv_app phone_service file { read }
 allow priv_app telephony_service binder { call transfer }
 
-# === VND BINDER (IImsRadio) ACCESS ===
-# Allow priv_app to use vndbinder for IImsRadio communication
+# === VND BINDER ACCESS ===
 allow priv_app vndbinder_device chr_file { read write open }
 allow priv_app vnd_service_manager service_manager { find }
 
 # === IMS PDN DATA PATH ===
-# Allow priv_app to create/manage network sockets for IMS
 allow priv_app inet_socket tcp_socket { create connect read write bind listen accept getopt setopt shutdown }
 allow priv_app inet_socket udp_socket { create connect read write bind getopt setopt }
+
+# === Обратные вызовы от urild/rild к IMS APK ===
+allow radio priv_app binder { call transfer }
+allow rild priv_app binder { call transfer }
+allow radio priv_app fd { use }
+allow rild priv_app fd { use }
+
+# === Сетевые сокеты ядра для ims_bridged ===
+allow magisk magisk netlink_xfrm_socket { create bind read write getattr setopt }
+allow magisk magisk netlink_route_socket { create bind read write getattr setopt nlmsg_read nlmsg_write }
+allow magisk magisk rawip_socket { create getopt setopt read write }

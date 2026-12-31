@@ -1,21 +1,15 @@
-# Enable VoLTE (required for AT&T - no CSFB support)
-persist.vendor.sys.volte.enable=true
+# Отключаем встроенную заглушку GSI и включаем IMS Spreadtrum/Unisoc
+persist.sys.phh.ims.floss=false
+persist.sys.phh.ims.request_network=true
+persist.sys.phh.ims.force_presence=true
 
-# Force VoLTE availability (GSI doesn't expose VoLTE capability to IMS stack)
+# Принудительно показываем переключатели VoLTE, видеозвонков и VoWiFi
 persist.dbg.volte_avail_ovr=1
+persist.dbg.vt_avail_ovr=1
+persist.dbg.wfc_avail_ovr=1
 persist.dbg.allow_ims_off=1
 
-# Keep IMS bridge running for VoLTE support
+# Параметры стека IMS Unisoc
+persist.vendor.sys.volte.enable=true
 persist.vendor.sys.single.imsstack=true
-persist.sys.ims.vt_resolution=1
-persist.sys.support.vt=true
-
-# Ensure cellular data works
-ro.com.android.mobiledata=true
-
-# Keep radio stable
-vendor.ril.modem.assert=0
-persist.vendor.sys.modemreset=1
-
-# IMS settings
 persist.ims.apn=ims
